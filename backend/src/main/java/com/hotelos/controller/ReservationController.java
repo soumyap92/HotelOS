@@ -49,4 +49,15 @@ public class ReservationController {
     public ReservationResponse cancelReservation(@PathVariable Long id) {
         return reservationService.cancelReservation(id);
     }
+
+@PatchMapping("/{id}/check-in")
+public ReservationResponse checkIn(@PathVariable Long id) {
+    return reservationService.checkIn(id);
+}
+
+@PatchMapping("/{id}/check-out")
+public ReservationResponse checkOut(@PathVariable Long id) {
+    return reservationService.checkOut(id);
+}
+
 }

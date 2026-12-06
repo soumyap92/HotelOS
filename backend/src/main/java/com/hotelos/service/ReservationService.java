@@ -190,4 +190,70 @@ public class ReservationService {
 
         return response;
     }
+
+public ReservationResponse checkIn(Long reservationId) {
+
+    Reservation reservation = findReservation(reservationId);
+
+    if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Only confirmed reservations can be checked in"
+        );
+    }
+
+    java.time.LocalDate today = java.time.LocalDate.now();
+
+    if (today.isBefore(reservation.getCheckInDate())) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Check-in date has not arrived yet"
+        );
+    }
+
+    if (!today.isBefore(reservation.getCheckOutDate())) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Reservation checkout date has already passed"
+        );
+    }
+
+    Room room = reservation.getRoom();
+
+    if ("OCCUPIED".equalsIgnoreCase(room.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Room is already occupied"
+        );
+    }
+
+    reservation.setStatus(ReservationStatus.CHECKED_IN);
+    room.setStatus("OCCUPIED");
+
+    reservationRepository.save(reservation);
+
+    return toResponse(reservation);
+}
+
+public ReservationResponse checkOut(Long reservationId) {
+
+    Reservation reservation = findReservation(reservationId);
+
+    if (reservation.getStatus() != ReservationStatus.CHECKED_IN) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Guest must be checked in before checkout"
+        );
+    }
+
+    Room room = reservation.getRoom();
+
+    reservation.setStatus(ReservationStatus.CHECKED_OUT);
+    room.setStatus("AVAILABLE");
+
+    reservationRepository.save(reservation);
+
+    return toResponse(reservation);
+}
+
 }
