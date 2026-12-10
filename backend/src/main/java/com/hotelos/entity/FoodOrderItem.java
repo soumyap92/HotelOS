@@ -1,13 +1,11 @@
+
 package com.hotelos.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
-@Table(name = "food_orders")
+@Table(name = "food_order_items")
 public class FoodOrderItem {
 
     @Id
@@ -15,63 +13,46 @@ public class FoodOrderItem {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reservation_id", nullable = false)
-    private Reservation reservation;
+    @JoinColumn(name = "food_order_id", nullable = false)
+    private FoodOrder foodOrder;
 
-    @Enumerated(EnumType.STRING)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "menu_item_id", nullable = false)
+    private MenuItem menuItem;
+
     @Column(nullable = false)
-    private OrderStatus status = OrderStatus.PLACED;
+    private Integer quantity;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal totalAmount = BigDecimal.ZERO;
+    private BigDecimal unitPrice;
 
-    @Column(nullable = false)
-    private LocalDateTime orderedAt = LocalDateTime.now();
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotal;
 
-    @OneToMany(
-        mappedBy = "foodOrder",
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
-    )
-    private List<FoodOrderItem> items = new ArrayList<>();
+    public Long getId() { return id; }
 
-    public Long getId() {
-        return id;
+    public FoodOrder getFoodOrder() { return foodOrder; }
+    public void setFoodOrder(FoodOrder foodOrder) {
+        this.foodOrder = foodOrder;
     }
 
-    public Reservation getReservation() {
-        return reservation;
+    public MenuItem getMenuItem() { return menuItem; }
+    public void setMenuItem(MenuItem menuItem) {
+        this.menuItem = menuItem;
     }
 
-    public void setReservation(Reservation reservation) {
-        this.reservation = reservation;
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
     }
 
-    public OrderStatus getStatus() {
-        return status;
+    public BigDecimal getUnitPrice() { return unitPrice; }
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
     }
 
-    public void setStatus(OrderStatus status) {
-        this.status = status;
-    }
-
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
-    public void setTotalAmount(BigDecimal totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-    public LocalDateTime getOrderedAt() {
-        return orderedAt;
-    }
-
-    public List<FoodOrderItem> getItems() {
-        return items;
-    }
-
-    public void setItems(List<FoodOrderItem> items) {
-        this.items = items;
+    public BigDecimal getSubtotal() { return subtotal; }
+    public void setSubtotal(BigDecimal subtotal) {
+        this.subtotal = subtotal;
     }
 }
