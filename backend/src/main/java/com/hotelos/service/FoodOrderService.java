@@ -119,4 +119,18 @@ public class FoodOrderService {
                 order.getOrderedAt(),
                 items);
     }
+    @Transactional
+public FoodOrderResponse updateOrderStatus(
+        Long id, UpdateFoodOrderStatusRequest request) {
+
+    FoodOrder order = orderRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Food order not found"));
+
+    order.setStatus(request.getStatus());
+
+    FoodOrder savedOrder = orderRepository.save(order);
+
+    return toResponse(savedOrder);
+}
 }

@@ -3,6 +3,7 @@ package com.hotelos.controller;
 
 import com.hotelos.dto.FoodOrderRequest;
 import com.hotelos.dto.FoodOrderResponse;
+import com.hotelos.dto.UpdateFoodOrderStatusRequest;
 import com.hotelos.service.FoodOrderService;
 
 import jakarta.validation.Valid;
@@ -36,5 +37,12 @@ public class FoodOrderController {
     public FoodOrderResponse getOrderById(@PathVariable Long id) {
         return foodOrderService.getOrderById(id);
     }
+    @PatchMapping("/{id}/status")
+public FoodOrderResponse updateOrderStatus(
+        @PathVariable Long id,
+        @Valid @RequestBody UpdateFoodOrderStatusRequest request) {
+
+    return foodOrderService.updateOrderStatus(id, request);
+}
 }
 
