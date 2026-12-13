@@ -133,4 +133,27 @@ public FoodOrderResponse updateOrderStatus(
 
     return toResponse(savedOrder);
 }
+@Transactional
+public FoodOrderResponse cancelOrder(Long id) {
+
+    FoodOrder order = orderRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Food order not found"));
+
+    if (order.getStatus() == OrderStatus.SERVED) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Served orders cannot be cancelled");
+    }
+
+    if (order.getStatus() == OrderStatus.CANCELLED) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Order is already cancelled");
+    }
+
+    order.setStatus(OrderStatus.CANCELLED);
+
+    return toResponse(orderRepository.save(order));
+}
 }

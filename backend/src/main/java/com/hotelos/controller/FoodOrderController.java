@@ -44,5 +44,9 @@ public FoodOrderResponse updateOrderStatus(
 
     return foodOrderService.updateOrderStatus(id, request);
 }
+@PatchMapping("/{id}/cancel")
+public FoodOrderResponse cancelOrder(@PathVariable Long id) {
+    return foodOrderService.cancelOrder(id);
+}
 }
 
