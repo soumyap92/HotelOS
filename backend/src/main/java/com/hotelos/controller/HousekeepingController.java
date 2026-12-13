@@ -40,4 +40,15 @@ public class HousekeepingController {
             @RequestParam HousekeepingStatus status) {
         return service.updateStatus(id, status);
     }
+    @PatchMapping("/{id}/assign")
+public HousekeepingResponse reassignStaff(
+        @PathVariable Long id,
+        @RequestParam String staffName) {
+
+    return service.reassignStaff(id, staffName);
+}
+@DeleteMapping("/{id}")
+public void deleteTask(@PathVariable Long id) {
+    service.deleteTask(id);
+}
 }

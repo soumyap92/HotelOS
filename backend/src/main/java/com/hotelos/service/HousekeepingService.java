@@ -113,5 +113,23 @@ public class HousekeepingService {
             task.getCompletedAt()
         );
     }
+    public HousekeepingResponse reassignStaff(Long id, String staffName) {
+
+    HousekeepingTask task = taskRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND, "Task not found"));
+
+    task.setAssignedStaff(staffName);
+
+    return toResponse(taskRepository.save(task));
+}
+public void deleteTask(Long id) {
+
+    HousekeepingTask task = taskRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND, "Task not found"));
+
+    taskRepository.delete(task);
+}
 }
 
