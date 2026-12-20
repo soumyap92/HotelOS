@@ -56,37 +56,7 @@ const revenueData = [
   { day: "Sun", revenue: 38000 }
 ];
 
-// Temporary reservation data
-const reservations = [
-  {
-    name: "Rahul Sharma",
-    room: "Deluxe · 101",
-    date: "18 Dec 2026",
-    status: "Checked In",
-    initials: "RS"
-  },
-  {
-    name: "Priya Mehta",
-    room: "Suite · 204",
-    date: "18 Dec 2026",
-    status: "Confirmed",
-    initials: "PM"
-  },
-  {
-    name: "Arjun Patel",
-    room: "Standard · 105",
-    date: "19 Dec 2026",
-    status: "Pending",
-    initials: "AP"
-  },
-  {
-    name: "Ananya Shah",
-    room: "Deluxe · 302",
-    date: "19 Dec 2026",
-    status: "Confirmed",
-    initials: "AS"
-  }
-];
+
 
 function App() {
   const [active, setActive] = useState("Dashboard");
@@ -97,6 +67,9 @@ function App() {
   const [revenue, setRevenue] = useState(null);
   const [apiError, setApiError] = useState("");
   const [loading, setLoading] = useState(true);
+    const [reservations, setReservations] = useState([]);
+  const [reservationsLoading, setReservationsLoading] = useState(true);
+  const [reservationsError, setReservationsError] = useState("");
 
   // Fetch dashboard and revenue data
   useEffect(() => {
@@ -121,6 +94,26 @@ function App() {
 
     fetchDashboardData();
   }, []);
+  useEffect(() => {
+  const fetchDashboardData = async () => {
+    try {
+      const [dashboardResponse, revenueResponse] =
+        await Promise.all([
+          axios.get("http://localhost:8081/api/dashboard"),
+          axios.get("http://localhost:8081/api/analytics/revenue")
+        ]);
+
+      setDashboard(dashboardResponse.data);
+      setRevenue(revenueResponse.data);
+      setApiError("");
+    } catch (error) {
+      console.error("Dashboard API error:", error);
+      setApiError("Unable to load live hotel data.");
+    }
+  };
+
+  fetchDashboardData();
+}, []);
 
   // Calculate room occupancy
   const totalRooms = Number(dashboard?.totalRooms || 0);
@@ -583,93 +576,109 @@ function App() {
 
           </section>
 
-          {/* Recent Reservations */}
-          <section className="panel reservations-panel">
+ 
+{/* Recent Reservations */}
+<section className="panel reservations-panel">
 
-            <div className="panel-heading">
+  <div className="panel-heading">
+    <div>
+      <h3>Recent Reservations</h3>
+      <p>Latest guest booking activity</p>
+    </div>
 
-              <div>
-                <h3>Recent Reservations</h3>
-                <p>Latest guest booking activity</p>
-              </div>
+    <button
+      className="view-all"
+      onClick={() => setActive("Reservations")}
+    >
+      View all
+      <ArrowUpRight size={15} />
+    </button>
+  </div>
 
-              <button
-                className="view-all"
-                onClick={() => setActive("Reservations")}
-              >
-                View all
-                <ArrowUpRight size={15} />
-              </button>
+  <div className="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>GUEST</th>
+          <th>ROOM</th>
+          <th>CHECK-IN</th>
+          <th>STATUS</th>
+          <th>ACTION</th>
+        </tr>
+      </thead>
 
-            </div>
+      <tbody>
+        {reservationsLoading ? (
+          <tr>
+            <td colSpan="5">Loading reservations...</td>
+          </tr>
+        ) : reservationsError ? (
+          <tr>
+            <td colSpan="5">{reservationsError}</td>
+          </tr>
+        ) : reservations.length === 0 ? (
+          <tr>
+            <td colSpan="5">No reservations found.</td>
+          </tr>
+        ) : (
+          [...reservations]
+            .sort((a, b) => b.id - a.id)
+            .map((reservation) => {
+              const initials = reservation.customerName
+                .split(" ")
+                .map((part) => part[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase();
 
-            <div className="table-scroll">
+              const status = reservation.status
+                .toLowerCase()
+                .replaceAll("_", " ");
 
-              <table>
+              const formattedStatus = status.replace(
+                /\b\w/g,
+                (letter) => letter.toUpperCase()
+              );
 
-                <thead>
-                  <tr>
-                    <th>GUEST</th>
-                    <th>ROOM</th>
-                    <th>CHECK-IN</th>
-                    <th>STATUS</th>
-                    <th>ACTION</th>
-                  </tr>
-                </thead>
+              const checkInDate = reservation.checkInDate
+                .split("-")
+                .reverse()
+                .join("-");
 
-                <tbody>
+              return (
+                <tr key={reservation.id}>
+                  <td>
+                    <div className="guest-cell">
+                      <div className="guest-avatar">
+                        {initials}
+                      </div>
+                      <strong>{reservation.customerName}</strong>
+                    </div>
+                  </td>
 
-                  {reservations.map((reservation) => (
+                  <td>Room {reservation.roomNumber}</td>
+                  <td>{checkInDate}</td>
 
-                    <tr key={reservation.name}>
+                  <td>
+                    <span className={`status ${status.replaceAll(" ", "-")}`}>
+                      {formattedStatus}
+                    </span>
+                  </td>
 
-                      <td>
-                        <div className="guest-cell">
+                  <td>
+                    <button className="row-action">
+                      View details
+                    </button>
+                  </td>
+                </tr>
+              );
+            })
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>
 
-                          <div className="guest-avatar">
-                            {reservation.initials}
-                          </div>
-
-                          <strong>
-                            {reservation.name}
-                          </strong>
-
-                        </div>
-                      </td>
-
-                      <td>{reservation.room}</td>
-
-                      <td>{reservation.date}</td>
-
-                      <td>
-                        <span
-                          className={`status ${
-                            reservation.status
-                              .toLowerCase()
-                              .replace(" ", "-")
-                          }`}
-                        >
-                          {reservation.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <button className="row-action">
-                          View details
-                        </button>
-                      </td>
-
-                    </tr>
-
-                  ))}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </section>
 
           {/* Footer */}
           <footer className="footer">
