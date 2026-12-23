@@ -1191,4 +1191,71 @@ td strong { color: #39354b; font-size: 10px; }
   .reservation-modal {
     padding: 19px;
   }
+
+/* RESERVATION ACTION BUTTONS */
+
+.reservation-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.reservation-actions button {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.action-edit {
+  background: #eee8ff;
+  color: #6941c6;
+}
+
+.action-checkin {
+  background: #e2f5eb;
+  color: #218653;
+}
+
+.action-checkout {
+  background: #e5efff;
+  color: #3477c4;
+}
+
+.action-cancel {
+  background: #ffebed;
+  color: #c34b58;
+}
+
+.reservation-actions button:hover {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+.reservation-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reservation-table {
+  min-width: 1000px;
+}
+
+.reservation-table-wrapper {
+  overflow-x: auto;
+}
+
+.reservation-modal .reservation-error {
+  line-height: 1.5;
+}
+
+.reservation-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 }
