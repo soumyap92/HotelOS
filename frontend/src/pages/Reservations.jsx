@@ -1112,5 +1112,7 @@ const reservationCSS = `
     .hos-filter-select {
       width: 100%;
     }
+      
+  
   }
 `;

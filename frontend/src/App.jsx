@@ -1,6 +1,8 @@
-
 import { useState, useEffect } from "react";
 import axios from "axios";
+
+import Rooms from "./pages/Rooms";
+import Reservations from "./pages/Reservations";
 
 import {
   LayoutDashboard,
@@ -31,7 +33,6 @@ import {
 } from "recharts";
 
 import "./App.css";
-import Reservations from "./pages/Reservations";
 
 // Sidebar Navigation
 const navigation = [
@@ -58,7 +59,6 @@ const revenueData = [
 ];
 
 function App() {
-
   const [active, setActive] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -75,11 +75,8 @@ function App() {
 
   // Fetch Dashboard and Revenue
   useEffect(() => {
-
     const fetchDashboardData = async () => {
-
       try {
-
         const [dashboardResponse, revenueResponse] =
           await Promise.all([
             axios.get("http://localhost:8081/api/dashboard"),
@@ -89,51 +86,36 @@ function App() {
         setDashboard(dashboardResponse.data);
         setRevenue(revenueResponse.data);
         setApiError("");
-
       } catch (error) {
-
         console.error("Dashboard API error:", error);
         setApiError("Unable to load live hotel data.");
-
       } finally {
-
         setLoading(false);
-
       }
     };
 
     fetchDashboardData();
-
   }, []);
 
   // Fetch Recent Reservations
   useEffect(() => {
-
     const fetchReservations = async () => {
-
       try {
-
         const response = await axios.get(
           "http://localhost:8081/api/reservations"
         );
 
         setReservations(response.data);
         setReservationsError("");
-
       } catch (error) {
-
         console.error("Reservations API error:", error);
         setReservationsError("Unable to load reservations.");
-
       } finally {
-
         setReservationsLoading(false);
-
       }
     };
 
     fetchReservations();
-
   }, []);
 
   // Room calculations
@@ -142,10 +124,7 @@ function App() {
   const availableRooms = Number(dashboard?.availableRooms || 0);
 
   const reservedRooms = dashboard
-    ? Math.max(
-        0,
-        totalRooms - occupiedRooms - availableRooms
-      )
+    ? Math.max(0, totalRooms - occupiedRooms - availableRooms)
     : 0;
 
   const occupancyRate = totalRooms > 0
@@ -203,14 +182,15 @@ function App() {
   ];
 
   return (
-
     <div className="app-shell">
 
       {/* SIDEBAR */}
-      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
-
+      <aside
+        className={`sidebar ${
+          sidebarOpen ? "sidebar-open" : ""
+        }`}
+      >
         <div className="brand">
-
           <div className="brand-icon">
             <BedDouble size={23} />
           </div>
@@ -219,19 +199,15 @@ function App() {
             <h2>HotelOS</h2>
             <span>MANAGEMENT SUITE</span>
           </div>
-
         </div>
 
         <div className="nav-label">MAIN MENU</div>
 
         <nav>
-
           {navigation.map((item) => {
-
             const Icon = item.icon;
 
             return (
-
               <button
                 key={item.name}
                 className={`nav-item ${
@@ -242,7 +218,6 @@ function App() {
                   setSidebarOpen(false);
                 }}
               >
-
                 <Icon size={19} />
 
                 <span>{item.name}</span>
@@ -250,17 +225,12 @@ function App() {
                 {active === item.name && (
                   <span className="active-dot" />
                 )}
-
               </button>
-
             );
-
           })}
-
         </nav>
 
         <div className="sidebar-bottom">
-
           <button className="nav-item">
             <Settings size={19} />
             <span>Settings</span>
@@ -273,7 +243,6 @@ function App() {
           </div>
 
           <div className="profile">
-
             <div className="avatar">AD</div>
 
             <div className="profile-info">
@@ -282,11 +251,8 @@ function App() {
             </div>
 
             <ChevronDown size={16} />
-
           </div>
-
         </div>
-
       </aside>
 
       {/* MAIN CONTENT */}
@@ -294,9 +260,7 @@ function App() {
 
         {/* TOP HEADER */}
         <header className="topbar">
-
           <div className="topbar-left">
-
             <button
               className="mobile-menu"
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -305,7 +269,6 @@ function App() {
             </button>
 
             <div>
-
               <div className="breadcrumb">
                 HotelOS / <strong>{active}</strong>
               </div>
@@ -315,13 +278,10 @@ function App() {
                   ? "Dashboard Overview"
                   : active}
               </h1>
-
             </div>
-
           </div>
 
           <div className="topbar-actions">
-
             <div className="search-box">
               <Search size={17} />
               <input placeholder="Search anything..." />
@@ -334,19 +294,25 @@ function App() {
             </button>
 
             <div className="top-avatar">AD</div>
-
           </div>
-
         </header>
 
         {/* PAGE CONTENT */}
 
-        {active === "Reservations" ? (
+        {/* ROOMS PAGE */}
+        {active === "Rooms" ? (
+          <div className="page-content">
+            <Rooms />
+          </div>
 
-          <Reservations />
+        /* RESERVATIONS PAGE */
+        ) : active === "Reservations" ? (
+          <div className="page-content">
+            <Reservations />
+          </div>
 
+        /* DASHBOARD PAGE */
         ) : active === "Dashboard" ? (
-
           <div className="page-content">
 
             {apiError && (
@@ -357,7 +323,6 @@ function App() {
 
             {/* WELCOME */}
             <section className="welcome-row">
-
               <div>
                 <h2>
                   Good afternoon, Admin <span>✦</span>
@@ -370,22 +335,22 @@ function App() {
 
               <div className="date-chip">
                 <CalendarDays size={16} />
-                Friday, 18 December 2026
+                {new Date().toLocaleDateString("en-IN", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric"
+                })}
               </div>
-
             </section>
 
             {/* STATISTICS */}
             <section className="stats-grid">
-
               {stats.map((stat) => {
-
                 const Icon = stat.icon;
 
                 return (
-
                   <div className="stat-card" key={stat.label}>
-
                     <div className="stat-top">
                       <span>{stat.label}</span>
 
@@ -403,16 +368,10 @@ function App() {
                         <ArrowUpRight size={14} />
                         {stat.change}
                       </span>
-
-                      <span>vs last month</span>
                     </div>
-
                   </div>
-
                 );
-
               })}
-
             </section>
 
             {/* REVENUE AND OCCUPANCY */}
@@ -420,9 +379,7 @@ function App() {
 
               {/* REVENUE */}
               <div className="panel revenue-panel">
-
                 <div className="panel-heading">
-
                   <div>
                     <h3>Revenue Overview</h3>
                     <p>Track your hotel's financial performance</p>
@@ -433,11 +390,9 @@ function App() {
                     <option>This Month</option>
                     <option>This Year</option>
                   </select>
-
                 </div>
 
                 <div className="revenue-total">
-
                   {revenue
                     ? formatCurrency(revenue.totalRevenue)
                     : "Loading..."}
@@ -446,15 +401,11 @@ function App() {
                     <ArrowUpRight size={15} />
                     Live
                   </span>
-
                 </div>
 
                 <div className="chart-wrap">
-
                   <ResponsiveContainer width="100%" height="100%">
-
                     <AreaChart data={revenueData}>
-
                       <defs>
                         <linearGradient
                           id="revenueGradient"
@@ -487,19 +438,27 @@ function App() {
                         dataKey="day"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#9692A7", fontSize: 12 }}
+                        tick={{
+                          fill: "#9692A7",
+                          fontSize: 12
+                        }}
                       />
 
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: "#9692A7", fontSize: 11 }}
-                        tickFormatter={(value) => `${value / 1000}k`}
+                        tick={{
+                          fill: "#9692A7",
+                          fontSize: 11
+                        }}
+                        tickFormatter={(value) =>
+                          `${value / 1000}k`
+                        }
                       />
 
                       <Tooltip
                         formatter={(value) => [
-                          `₹${value.toLocaleString("en-IN")}`,
+                          formatCurrency(value),
                           "Revenue"
                         ]}
                       />
@@ -511,20 +470,14 @@ function App() {
                         strokeWidth={3}
                         fill="url(#revenueGradient)"
                       />
-
                     </AreaChart>
-
                   </ResponsiveContainer>
-
                 </div>
-
               </div>
 
               {/* OCCUPANCY */}
               <div className="panel occupancy-panel">
-
                 <div className="panel-heading">
-
                   <div>
                     <h3>Room Occupancy</h3>
                     <p>Current room availability</p>
@@ -533,7 +486,6 @@ function App() {
                   <button className="more-button">
                     •••
                   </button>
-
                 </div>
 
                 <div className="occupancy-number">
@@ -545,7 +497,6 @@ function App() {
                 </p>
 
                 <div className="occupancy-bar">
-
                   <div
                     className="occupied"
                     style={{ width: `${occupiedPercentage}%` }}
@@ -560,11 +511,9 @@ function App() {
                     className="available"
                     style={{ width: `${availablePercentage}%` }}
                   />
-
                 </div>
 
                 <div className="occupancy-legend">
-
                   <div>
                     <i className="legend-purple" />
                     <span>Occupied</span>
@@ -582,7 +531,6 @@ function App() {
                     <span>Available</span>
                     <strong>{dashboard ? availableRooms : "—"}</strong>
                   </div>
-
                 </div>
 
                 <button
@@ -592,16 +540,12 @@ function App() {
                   View all rooms
                   <ArrowUpRight size={15} />
                 </button>
-
               </div>
-
             </section>
 
             {/* RECENT RESERVATIONS */}
             <section className="panel reservations-panel">
-
               <div className="panel-heading">
-
                 <div>
                   <h3>Recent Reservations</h3>
                   <p>Latest guest booking activity</p>
@@ -614,13 +558,10 @@ function App() {
                   View all
                   <ArrowUpRight size={15} />
                 </button>
-
               </div>
 
               <div className="table-scroll">
-
                 <table>
-
                   <thead>
                     <tr>
                       <th>GUEST</th>
@@ -632,41 +573,32 @@ function App() {
                   </thead>
 
                   <tbody>
-
                     {reservationsLoading ? (
-
                       <tr>
                         <td colSpan="5">Loading reservations...</td>
                       </tr>
-
                     ) : reservationsError ? (
-
                       <tr>
                         <td colSpan="5">{reservationsError}</td>
                       </tr>
-
                     ) : reservations.length === 0 ? (
-
                       <tr>
                         <td colSpan="5">No reservations found.</td>
                       </tr>
-
                     ) : (
-
                       [...reservations]
                         .sort((a, b) =>
                           b.checkInDate.localeCompare(a.checkInDate)
                         )
                         .map((reservation) => {
-
-                          const initials = reservation.customerName
+                          const initials = (reservation.customerName || "Guest")
                             .split(" ")
                             .map((part) => part[0])
                             .join("")
                             .slice(0, 2)
                             .toUpperCase();
 
-                          const status = reservation.status
+                          const status = (reservation.status || "UNKNOWN")
                             .toLowerCase()
                             .replaceAll("_", " ");
 
@@ -676,17 +608,16 @@ function App() {
                           );
 
                           const checkInDate = reservation.checkInDate
-                            .split("-")
-                            .reverse()
-                            .join("-");
+                            ? reservation.checkInDate
+                                .split("-")
+                                .reverse()
+                                .join("-")
+                            : "—";
 
                           return (
-
                             <tr key={reservation.id}>
-
                               <td>
                                 <div className="guest-cell">
-
                                   <div className="guest-avatar">
                                     {initials}
                                   </div>
@@ -694,7 +625,6 @@ function App() {
                                   <strong>
                                     {reservation.customerName}
                                   </strong>
-
                                 </div>
                               </td>
 
@@ -711,25 +641,20 @@ function App() {
                               </td>
 
                               <td>
-                                <button className="row-action">
-                                  View details
+                                <button
+                                  className="row-action"
+                                  onClick={() => setActive("Reservations")}
+                                >
+                                  View reservations
                                 </button>
                               </td>
-
                             </tr>
-
                           );
-
                         })
-
                     )}
-
                   </tbody>
-
                 </table>
-
               </div>
-
             </section>
 
             {/* FOOTER */}
@@ -737,28 +662,18 @@ function App() {
               © 2026 HotelOS. All rights reserved.
               <span>Designed for better hospitality.</span>
             </footer>
-
           </div>
 
         ) : (
-
-          // Other pages are placeholders for now
+          /* OTHER MODULES */
           <div className="page-content">
             <h2>{active}</h2>
             <p>This module is coming soon.</p>
           </div>
-
         )}
-
       </main>
-
     </div>
-
   );
 }
 
 export default App;
-
-
-
-
