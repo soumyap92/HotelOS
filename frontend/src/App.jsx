@@ -3,6 +3,7 @@ import axios from "axios";
 
 import Rooms from "./pages/Rooms";
 import Reservations from "./pages/Reservations";
+import Customers from "./pages/Customers";
 
 import {
   LayoutDashboard,
@@ -310,6 +311,10 @@ function App() {
           <div className="page-content">
             <Reservations />
           </div>
+          ) : active === "Customers" ? (
+  <div className="page-content">
+    <Customers />
+  </div>
 
         /* DASHBOARD PAGE */
         ) : active === "Dashboard" ? (

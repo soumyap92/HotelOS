@@ -1,6 +1,3 @@
-
-
-
 package com.hotelos.entity;
 
 import jakarta.persistence.*;
@@ -26,12 +23,18 @@ public class Customer {
 
     @NotBlank(message = "Email is required")
     @Email(message = "Enter a valid email")
+    @Pattern(
+        regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+        message = "Enter a valid email like example@gmail.com"
+    )
     @Column(nullable = false, unique = true)
     private String email;
 
     @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^[0-9+() -]{7,20}$",
-             message = "Enter a valid phone number")
+    @Pattern(
+        regexp = "^[0-9]{10}$",
+        message = "Phone number must contain exactly 10 digits"
+    )
     @Column(nullable = false)
     private String phone;
 
