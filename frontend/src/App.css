@@ -1257,5 +1257,113 @@ td strong { color: #39354b; font-size: 10px; }
   opacity: 0.55;
   cursor: not-allowed;
 }
+/* Reservation action buttons */
+.reservation-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reservation-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reservation-actions .edit-btn {
+  background: #ede9fe;
+  color: #6d4bc3;
+}
+
+.reservation-actions .checkin-btn {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.reservation-actions .checkout-btn {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.reservation-actions .cancel-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.reservation-actions button:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+}
+
+.reservation-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Reservation Action Buttons */
+.reservation-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reservation-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reservation-actions .edit-btn {
+  background: #ede9fe;
+  color: #6d28d9;
+  border-color: #ddd6fe;
+}
+
+.reservation-actions .checkin-btn {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.reservation-actions .checkout-btn {
+  background: #dbeafe;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.reservation-actions .cancel-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.reservation-actions button:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+}
+
+.reservation-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
 
 }

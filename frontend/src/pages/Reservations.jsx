@@ -1,141 +1,176 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
+
 import {
-  Search,
-  Plus,
   CalendarDays,
-  Users,
   CheckCircle,
+  Users,
   Clock,
-  BedDouble,
+  Search,
   RefreshCw,
+  Plus,
+  BedDouble,
+  Pencil,
+  LogIn,
+  LogOut,
   X,
 } from "lucide-react";
 
 const API = "http://localhost:8081/api";
 
-const localDate = (date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+const initialForm = {
+  customerId: "",
+  roomId: "",
+  checkInDate: "",
+  checkOutDate: "",
 };
 
-const getDefaultForm = () => {
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
+const actionStyles = {
+  edit: {
+    background: "#ede9fe",
+    color: "#6d28d9",
+    borderColor: "#ddd6fe",
+  },
+  checkin: {
+    background: "#dcfce7",
+    color: "#15803d",
+    borderColor: "#bbf7d0",
+  },
+  checkout: {
+    background: "#dbeafe",
+    color: "#2563eb",
+    borderColor: "#bfdbfe",
+  },
+  cancel: {
+    background: "#fee2e2",
+    color: "#dc2626",
+    borderColor: "#fecaca",
+  },
+};
 
-  return {
-    customerId: "",
-    roomId: "",
-    checkInDate: localDate(today),
-    checkOutDate: localDate(tomorrow),
+const statusStyles = {
+  CONFIRMED: {
+    background: "#dcfce7",
+    color: "#15803d",
+  },
+  CHECKED_IN: {
+    background: "#dbeafe",
+    color: "#2563eb",
+  },
+  CHECKED_OUT: {
+    background: "#fef3c7",
+    color: "#b45309",
+  },
+  CANCELLED: {
+    background: "#fee2e2",
+    color: "#dc2626",
+  },
+};
+
+function ActionButton({
+  type = "button",
+  variant,
+  icon: Icon,
+  children,
+  onClick,
+  disabled = false,
+}) {
+  return (
+    <button
+      type={type}
+      className="hos-action-button"
+      style={actionStyles[variant]}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {Icon && <Icon size={14} />}
+      {children}
+    </button>
+  );
+}
+
+function StatusBadge({ status }) {
+  const style = statusStyles[status] || {
+    background: "#e5e7eb",
+    color: "#475569",
   };
-};
 
-function Reservations() {
+  return (
+    <span className="hos-status-badge" style={style}>
+      {status?.replaceAll("_", " ")}
+    </span>
+  );
+}
+
+export default function Reservations() {
   const [reservations, setReservations] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [rooms, setRooms] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [actionId, setActionId] = useState(null);
-
   const [error, setError] = useState("");
-  const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
 
-  const [showForm, setShowForm] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(getDefaultForm);
+  const [form, setForm] = useState(initialForm);
 
-  const today = localDate(new Date());
+  const getErrorMessage = (err) =>
+    err.response?.data?.message ||
+    err.response?.data?.detail ||
+    "Something went wrong. Please try again.";
 
-  const getErrorMessage = (err, fallback) => {
-    const data = err.response?.data;
-
-    return (
-      data?.detail ||
-      data?.message ||
-      data?.error ||
-      fallback
-    );
-  };
-
-  // READ: Load reservations
   const fetchReservations = async () => {
+    setLoading(true);
+    setError("");
+
     try {
-      setLoading(true);
+      const response = await axios.get(`${API}/reservations`);
 
-      const response = await axios.get(
-        `${API}/reservations`
+      setReservations(
+        [...response.data].sort((a, b) => b.id - a.id)
       );
-
-      const sorted = [...response.data].sort(
-        (a, b) => b.id - a.id
-      );
-
-      setReservations(sorted);
     } catch (err) {
-      setError(
-        getErrorMessage(err, "Unable to load reservations.")
-      );
+      setError("Unable to load reservations. Check the backend.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Load customers and rooms
   const fetchFormData = async () => {
     try {
-      const [customerResponse, roomResponse] =
-        await Promise.all([
-          axios.get(`${API}/customers`),
-          axios.get(`${API}/rooms`),
-        ]);
+      const [customerResponse, roomResponse] = await Promise.all([
+        axios.get(`${API}/customers`),
+        axios.get(`${API}/rooms`),
+      ]);
 
       setCustomers(customerResponse.data);
       setRooms(roomResponse.data);
-      return true;
     } catch (err) {
-      setFormError("Unable to load customers or rooms.");
-      return false;
+      setError("Unable to load customers or rooms.");
     }
   };
 
   useEffect(() => {
     fetchReservations();
+    fetchFormData();
   }, []);
 
-  // Available rooms
-  const availableRooms = rooms.filter(
-    (room) => room.status?.toUpperCase() === "AVAILABLE"
-  );
-
-  // Open create form
-  const openCreateForm = async () => {
+  const openCreateModal = async () => {
     setEditingId(null);
-    setForm(getDefaultForm());
+    setForm(initialForm);
     setError("");
-    setFormError("");
     setSuccess("");
-    setShowForm(true);
-
     await fetchFormData();
+    setShowModal(true);
   };
 
-  // Open edit form
-  const openEditForm = async (reservation) => {
+  const openEditModal = async (reservation) => {
     setEditingId(reservation.id);
-    setError("");
-    setFormError("");
-    setSuccess("");
 
     setForm({
       customerId: String(reservation.customerId),
@@ -144,19 +179,22 @@ function Reservations() {
       checkOutDate: reservation.checkOutDate,
     });
 
-    setShowForm(true);
+    setError("");
+    setSuccess("");
     await fetchFormData();
+    setShowModal(true);
   };
 
-  const closeForm = () => {
+  const closeModal = () => {
     if (submitting) return;
 
-    setShowForm(false);
+    setShowModal(false);
     setEditingId(null);
-    setFormError("");
+    setForm(initialForm);
+    setError("");
   };
 
-  const updateForm = (event) => {
+  const handleChange = (event) => {
     const { name, value } = event.target;
 
     setForm((previous) => ({
@@ -165,253 +203,234 @@ function Reservations() {
     }));
   };
 
-  // CREATE / UPDATE
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setFormError("");
     setError("");
     setSuccess("");
 
-    if (!form.customerId || !form.roomId) {
-      setFormError("Please select a guest and a room.");
-      return;
-    }
-
-    if (!form.checkInDate || !form.checkOutDate) {
-      setFormError("Please select both dates.");
-      return;
-    }
-
-    if (form.checkInDate < today) {
-      setFormError("Check-in cannot be in the past.");
-      return;
-    }
-
     if (form.checkOutDate <= form.checkInDate) {
-      setFormError("Check-out must be after check-in.");
+      setError("Check-out date must be after check-in date.");
       return;
     }
 
-    const requestData = {
+    const payload = {
       customerId: Number(form.customerId),
       roomId: Number(form.roomId),
       checkInDate: form.checkInDate,
       checkOutDate: form.checkOutDate,
     };
 
-    try {
-      setSubmitting(true);
+    setSubmitting(true);
 
+    try {
       if (editingId !== null) {
         await axios.put(
           `${API}/reservations/${editingId}`,
-          requestData
+          payload
         );
-
-        setSuccess("Reservation updated successfully!");
       } else {
-        await axios.post(
-          `${API}/reservations`,
-          requestData
-        );
-
-        setSuccess("Reservation created successfully!");
+        await axios.post(`${API}/reservations`, payload);
       }
 
-      setShowForm(false);
+      setSuccess(
+        editingId !== null
+          ? "Reservation updated successfully."
+          : "Reservation created successfully."
+      );
+
+      setShowModal(false);
       setEditingId(null);
-      setForm(getDefaultForm());
+      setForm(initialForm);
 
       await fetchReservations();
+      await fetchFormData();
     } catch (err) {
-      setFormError(
-        getErrorMessage(err, "Unable to save reservation.")
-      );
+      setError(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
   };
 
-  // CANCEL / CHECK-IN / CHECK-OUT
   const handleAction = async (id, action) => {
-    const messages = {
-      cancel: `Cancel reservation #${id}?`,
-      "check-in": `Check in guest for reservation #${id}?`,
-      "check-out": `Check out guest for reservation #${id}?`,
+    const actionNames = {
+      "check-in": "check in",
+      "check-out": "check out",
+      cancel: "cancel",
     };
 
-    if (!window.confirm(messages[action])) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to ${actionNames[action]} reservation #${id}?`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+    setSubmitting(true);
 
     try {
-      setActionId(id);
-      setError("");
-      setSuccess("");
-
       await axios.patch(
         `${API}/reservations/${id}/${action}`
       );
 
-      const successMessages = {
-        cancel: "Reservation cancelled successfully!",
-        "check-in": "Guest checked in successfully!",
-        "check-out": "Guest checked out successfully!",
-      };
-
-      setSuccess(successMessages[action]);
+      setSuccess("Reservation updated successfully.");
 
       await fetchReservations();
+      await fetchFormData();
     } catch (err) {
-      setError(
-        getErrorMessage(err, "Unable to perform this action.")
-      );
+      setError(getErrorMessage(err));
     } finally {
-      setActionId(null);
+      setSubmitting(false);
     }
   };
 
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "CONFIRMED":
-        return "confirmed";
-      case "CHECKED_IN":
-        return "checked-in";
-      case "CHECKED_OUT":
-        return "checked-out";
-      case "CANCELLED":
-        return "cancelled";
-      default:
-        return "pending";
-    }
+  const refresh = async () => {
+    setSuccess("");
+    await fetchReservations();
+    await fetchFormData();
   };
 
-  const filteredReservations = reservations.filter((r) => {
-    const searchText = [
-      r.customerName,
-      r.roomNumber,
-      r.id,
-    ].join(" ").toLowerCase();
+  const filteredReservations = reservations.filter(
+    (reservation) => {
+      const searchText = search.trim().toLowerCase();
 
-    const matchesSearch = searchText.includes(
-      search.trim().toLowerCase()
-    );
+      const matchesSearch =
+        String(reservation.id).includes(searchText) ||
+        reservation.customerName
+          ?.toLowerCase()
+          .includes(searchText) ||
+        String(reservation.roomNumber).includes(searchText);
 
-    const matchesStatus =
-      statusFilter === "ALL" || r.status === statusFilter;
+      const matchesStatus =
+        statusFilter === "ALL" ||
+        reservation.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
-  });
+      return matchesSearch && matchesStatus;
+    }
+  );
 
-  const confirmedCount = reservations.filter(
-    (r) => r.status === "CONFIRMED"
-  ).length;
-
-  const checkedInCount = reservations.filter(
-    (r) => r.status === "CHECKED_IN"
-  ).length;
-
-  const checkedOutCount = reservations.filter(
-    (r) => r.status === "CHECKED_OUT"
-  ).length;
+  const summary = [
+    {
+      label: "Total Reservations",
+      value: reservations.length,
+      icon: CalendarDays,
+      bg: "#ede9fe",
+      color: "#6d28d9",
+    },
+    {
+      label: "Confirmed",
+      value: reservations.filter(
+        (r) => r.status === "CONFIRMED"
+      ).length,
+      icon: CheckCircle,
+      bg: "#dcfce7",
+      color: "#059669",
+    },
+    {
+      label: "Checked In",
+      value: reservations.filter(
+        (r) => r.status === "CHECKED_IN"
+      ).length,
+      icon: Users,
+      bg: "#dbeafe",
+      color: "#2563eb",
+    },
+    {
+      label: "Checked Out",
+      value: reservations.filter(
+        (r) => r.status === "CHECKED_OUT"
+      ).length,
+      icon: Clock,
+      bg: "#ffedd5",
+      color: "#d97706",
+    },
+  ];
 
   return (
-    <div className="reservations-page">
-      <div className="reservations-header">
+    <div className="hos-reservations">
+      <style>{reservationCSS}</style>
+
+      {/* Page Header */}
+      <div className="hos-page-header">
         <div>
           <h1>Reservations</h1>
           <p>Manage guest bookings and room reservations.</p>
         </div>
 
         <button
-          className="reservation-primary-btn"
-          onClick={openCreateForm}
+          type="button"
+          className="hos-primary-button"
+          onClick={openCreateModal}
         >
           <Plus size={18} />
           New Reservation
         </button>
       </div>
 
+      {/* Messages */}
+      {error && !showModal && (
+        <div className="hos-error">{error}</div>
+      )}
+
       {success && (
-        <div className="reservation-success">
-          <CheckCircle size={18} />
-          {success}
-          <button onClick={() => setSuccess("")}>
-            <X size={16} />
-          </button>
-        </div>
+        <div className="hos-success">{success}</div>
       )}
 
-      {error && (
-        <div className="reservation-error" role="alert">
-          {error}
-          <button onClick={() => setError("")}>
-            <X size={16} />
-          </button>
-        </div>
-      )}
+      {/* Summary Cards */}
+      <div className="hos-summary-grid">
+        {summary.map((item) => {
+          const Icon = item.icon;
 
-      <div className="reservation-stats">
-        <div className="reservation-stat-card">
-          <div className="reservation-stat-icon purple">
-            <CalendarDays />
-          </div>
-          <div>
-            <p>Total Reservations</p>
-            <h2>{reservations.length}</h2>
-          </div>
-        </div>
+          return (
+            <div className="hos-summary-card" key={item.label}>
+              <div
+                className="hos-summary-icon"
+                style={{
+                  background: item.bg,
+                  color: item.color,
+                }}
+              >
+                <Icon size={27} />
+              </div>
 
-        <div className="reservation-stat-card">
-          <div className="reservation-stat-icon green">
-            <CheckCircle />
-          </div>
-          <div>
-            <p>Confirmed</p>
-            <h2>{confirmedCount}</h2>
-          </div>
-        </div>
-
-        <div className="reservation-stat-card">
-          <div className="reservation-stat-icon blue">
-            <Users />
-          </div>
-          <div>
-            <p>Checked In</p>
-            <h2>{checkedInCount}</h2>
-          </div>
-        </div>
-
-        <div className="reservation-stat-card">
-          <div className="reservation-stat-icon orange">
-            <Clock />
-          </div>
-          <div>
-            <p>Checked Out</p>
-            <h2>{checkedOutCount}</h2>
-          </div>
-        </div>
+              <div>
+                <div className="hos-summary-label">
+                  {item.label}
+                </div>
+                <div className="hos-summary-value">
+                  {item.value}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="reservation-table-card">
-        <div className="reservation-table-header">
+      {/* Reservation Table */}
+      <div className="hos-table-card">
+        <div className="hos-table-header">
           <div>
             <h2>All Reservations</h2>
             <p>View and search all guest bookings.</p>
           </div>
 
           <button
-            className="reservation-refresh-btn"
-            onClick={fetchReservations}
-            disabled={loading}
+            type="button"
+            className="hos-refresh-button"
+            onClick={refresh}
+            disabled={loading || submitting}
           >
             <RefreshCw size={17} />
             Refresh
           </button>
         </div>
 
-        <div className="reservation-filters">
-          <div className="reservation-search">
-            <Search size={18} />
+        {/* Search and Filter */}
+        <div className="hos-filter-bar">
+          <div className="hos-search">
+            <Search size={19} color="#9293a6" />
+
             <input
               type="text"
               placeholder="Search guest, room or booking ID..."
@@ -421,10 +440,11 @@ function Reservations() {
           </div>
 
           <select
+            className="hos-filter-select"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="ALL">All Statuses</option>
+            <option value="ALL">All Status</option>
             <option value="CONFIRMED">Confirmed</option>
             <option value="CHECKED_IN">Checked In</option>
             <option value="CHECKED_OUT">Checked Out</option>
@@ -432,56 +452,53 @@ function Reservations() {
           </select>
         </div>
 
-        <div className="reservation-table-wrapper">
-          <table className="reservation-table">
-            <thead>
-              <tr>
-                <th>BOOKING ID</th>
-                <th>GUEST</th>
-                <th>ROOM</th>
-                <th>CHECK-IN</th>
-                <th>CHECK-OUT</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
+        {loading ? (
+          <div className="hos-empty">
+            Loading reservations...
+          </div>
+        ) : filteredReservations.length === 0 ? (
+          <div className="hos-empty">
+            No reservations found.
+          </div>
+        ) : (
+          <div className="hos-table-scroll">
+            <table className="hos-table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Guest</th>
+                  <th>Room</th>
+                  <th>Check-in</th>
+                  <th>Check-out</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
 
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={7} className="reservation-empty">
-                    Loading reservations...
-                  </td>
-                </tr>
-              ) : filteredReservations.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="reservation-empty">
-                    No reservations found.
-                  </td>
-                </tr>
-              ) : (
-                filteredReservations.map((reservation) => (
+              <tbody>
+                {filteredReservations.map((reservation) => (
                   <tr key={reservation.id}>
-                    <td className="booking-id">
+                    <td className="hos-booking-id">
                       #{reservation.id}
                     </td>
 
                     <td>
-                      <div className="reservation-guest">
-                        <div className="guest-avatar">
-                          {(reservation.customerName || "G")
-                            .charAt(0)
-                            .toUpperCase()}
+                      <div className="hos-guest">
+                        <div className="hos-avatar">
+                          {reservation.customerName
+                            ?.charAt(0)
+                            .toUpperCase() || "G"}
                         </div>
+
                         <span>
-                          {reservation.customerName || "Guest"}
+                          {reservation.customerName}
                         </span>
                       </div>
                     </td>
 
                     <td>
-                      <div className="reservation-room">
-                        <BedDouble size={16} />
+                      <div className="hos-room">
+                        <BedDouble size={17} />
                         {reservation.roomNumber}
                       </div>
                     </td>
@@ -490,222 +507,188 @@ function Reservations() {
                     <td>{reservation.checkOutDate}</td>
 
                     <td>
-                      <span
-                        className={`reservation-status ${getStatusClass(
-                          reservation.status
-                        )}`}
-                      >
-                        {(reservation.status || "PENDING")
-                          .replaceAll("_", " ")}
-                      </span>
+                      <StatusBadge status={reservation.status} />
                     </td>
+{/* Reservation Action Buttons */}
+<td>
+  <div className="hos-reservation-actions">
+    {reservation.status === "CONFIRMED" && (
+      <>
+        <ActionButton
+          variant="edit"
+          disabled={submitting}
+          onClick={() => openEditModal(reservation)}
+        >
+          Edit
+        </ActionButton>
 
-                    <td>
-                      <div className="reservation-actions">
-                        {reservation.status === "CONFIRMED" && (
-                          <>
-                            <button
-                              className="action-edit"
-                              disabled={actionId !== null}
-                              onClick={() =>
-                                openEditForm(reservation)
-                              }
-                            >
-                              Edit
-                            </button>
+        <ActionButton
+          variant="checkin"
+          disabled={submitting}
+          onClick={() =>
+            handleAction(reservation.id, "check-in")
+          }
+        >
+          Check-in
+        </ActionButton>
 
-                            <button
-                              className="action-checkin"
-                              disabled={actionId !== null}
-                              onClick={() =>
-                                handleAction(
-                                  reservation.id,
-                                  "check-in"
-                                )
-                              }
-                            >
-                              Check-in
-                            </button>
+        <ActionButton
+          variant="cancel"
+          disabled={submitting}
+          onClick={() =>
+            handleAction(reservation.id, "cancel")
+          }
+        >
+          Cancel
+        </ActionButton>
+      </>
+    )}
 
-                            <button
-                              className="action-cancel"
-                              disabled={actionId !== null}
-                              onClick={() =>
-                                handleAction(
-                                  reservation.id,
-                                  "cancel"
-                                )
-                              }
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        )}
+    {reservation.status === "CHECKED_IN" && (
+      <ActionButton
+        variant="checkout"
+        disabled={submitting}
+        onClick={() =>
+          handleAction(reservation.id, "check-out")
+        }
+      >
+        Check-out
+      </ActionButton>
+    )}
 
-                        {reservation.status === "CHECKED_IN" && (
-                          <button
-                            className="action-checkout"
-                            disabled={actionId !== null}
-                            onClick={() =>
-                              handleAction(
-                                reservation.id,
-                                "check-out"
-                              )
-                            }
-                          >
-                            Check-out
-                          </button>
-                        )}
-
-                        {["CHECKED_OUT", "CANCELLED"].includes(
-                          reservation.status
-                        ) && <span>—</span>}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+    {["CHECKED_OUT", "CANCELLED"].includes(
+      reservation.status
+    ) && (
+      <span className="hos-no-action">—</span>
+    )}
+  </div>
+</td>
+</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {showForm && (
-        <div className="reservation-modal-overlay">
+      {/* Create / Edit Modal */}
+      {showModal && (
+        <div className="hos-modal-overlay">
           <div
-            className="reservation-modal"
+            className="hos-modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="reservation-modal-title"
+            aria-label={
+              editingId !== null
+                ? "Edit reservation"
+                : "New reservation"
+            }
           >
-            <div className="reservation-modal-header">
-              <div>
-                <h2 id="reservation-modal-title">
-                  {editingId !== null
-                    ? "Edit Reservation"
-                    : "New Reservation"}
-                </h2>
-                <p>Enter the guest and booking details.</p>
-              </div>
+            <div className="hos-modal-header">
+              <h2>
+                {editingId !== null
+                  ? "Edit Reservation"
+                  : "New Reservation"}
+              </h2>
 
               <button
                 type="button"
-                className="reservation-close-btn"
-                onClick={closeForm}
+                className="hos-close-button"
+                onClick={closeModal}
                 disabled={submitting}
               >
-                <X size={21} />
+                <X size={20} />
               </button>
             </div>
 
-            {formError && (
-              <div className="reservation-error" role="alert">
-                {formError}
-              </div>
-            )}
+            <form onSubmit={handleSubmit} className="hos-form">
+              {error && (
+                <div className="hos-error">{error}</div>
+              )}
 
-            <form onSubmit={handleSubmit}>
-              <div className="reservation-form-group">
-                <label htmlFor="customerId">Select Guest</label>
-
+              <label>
+                Guest
                 <select
-                  id="customerId"
                   name="customerId"
                   value={form.customerId}
-                  onChange={updateForm}
+                  onChange={handleChange}
                   required
                 >
-                  <option value="">Choose a guest</option>
+                  <option value="">Select guest</option>
 
                   {customers.map((customer) => (
-                    <option key={customer.id} value={customer.id}>
+                    <option
+                      key={customer.id}
+                      value={customer.id}
+                    >
                       {customer.firstName} {customer.lastName}
-                      {" — "}{customer.email}
                     </option>
                   ))}
                 </select>
-              </div>
+              </label>
 
-              <div className="reservation-form-group">
-                <label htmlFor="roomId">
-                  Select Available Room
-                </label>
-
+              <label>
+                Room
                 <select
-                  id="roomId"
                   name="roomId"
                   value={form.roomId}
-                  onChange={updateForm}
+                  onChange={handleChange}
                   required
                 >
-                  <option value="">Choose a room</option>
+                  <option value="">Select room</option>
 
-                  {availableRooms.map((room) => (
-                    <option key={room.id} value={room.id}>
-                      Room {room.roomNumber} — {room.roomType}
-                      {" — ₹"}
-                      {Number(room.price).toLocaleString("en-IN")}
-                    </option>
-                  ))}
+                  {rooms
+                    .filter(
+                      (room) =>
+                        room.status === "AVAILABLE" ||
+                        String(room.id) === form.roomId
+                    )
+                    .map((room) => (
+                      <option key={room.id} value={room.id}>
+                        Room {room.roomNumber} - {room.roomType}
+                        {" - ₹"}
+                        {room.price}
+                      </option>
+                    ))}
                 </select>
+              </label>
 
-                {availableRooms.length === 0 && (
-                  <small className="reservation-hint">
-                    No rooms are currently available.
-                  </small>
-                )}
-              </div>
+              <label>
+                Check-in Date
+                <input
+                  type="date"
+                  name="checkInDate"
+                  value={form.checkInDate}
+                  onChange={handleChange}
+                  required
+                />
+              </label>
 
-              <div className="reservation-form-row">
-                <div className="reservation-form-group">
-                  <label htmlFor="checkInDate">
-                    Check-in Date
-                  </label>
+              <label>
+                Check-out Date
+                <input
+                  type="date"
+                  name="checkOutDate"
+                  value={form.checkOutDate}
+                  onChange={handleChange}
+                  required
+                />
+              </label>
 
-                  <input
-                    id="checkInDate"
-                    type="date"
-                    name="checkInDate"
-                    value={form.checkInDate}
-                    min={today}
-                    onChange={updateForm}
-                    required
-                  />
-                </div>
-
-                <div className="reservation-form-group">
-                  <label htmlFor="checkOutDate">
-                    Check-out Date
-                  </label>
-
-                  <input
-                    id="checkOutDate"
-                    type="date"
-                    name="checkOutDate"
-                    value={form.checkOutDate}
-                    min={form.checkInDate || today}
-                    onChange={updateForm}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="reservation-form-actions">
+              <div className="hos-modal-actions">
                 <button
                   type="button"
-                  className="reservation-cancel-btn"
-                  onClick={closeForm}
+                  className="hos-refresh-button"
+                  onClick={closeModal}
                   disabled={submitting}
                 >
-                  Cancel
+                  Close
                 </button>
 
                 <button
                   type="submit"
-                  className="reservation-primary-btn"
-                  disabled={
-                    submitting || availableRooms.length === 0
-                  }
+                  className="hos-primary-button"
+                  disabled={submitting}
                 >
                   {submitting
                     ? "Saving..."
@@ -722,4 +705,412 @@ function Reservations() {
   );
 }
 
-export default Reservations;
+const reservationCSS = `
+  .hos-reservations {
+    color: #25233e;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .hos-reservations * {
+    box-sizing: border-box;
+  }
+
+  .hos-reservations button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .hos-page-header,
+  .hos-table-header,
+  .hos-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .hos-page-header {
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+
+  .hos-page-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #25233e;
+  }
+
+  .hos-page-header p,
+  .hos-table-header p {
+    color: #77798d;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .hos-primary-button,
+  .hos-refresh-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .hos-primary-button {
+    background: #6c4bd3;
+    color: white;
+    border: 1px solid #6c4bd3;
+  }
+
+  .hos-primary-button:hover {
+    background: #593bb8;
+  }
+
+  .hos-refresh-button {
+    background: #ffffff;
+    color: #50466f;
+    border: 1px solid #e1dfea;
+  }
+
+  .hos-refresh-button:hover {
+    background: #f5f3ff;
+  }
+
+  .hos-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .hos-summary-card {
+    background: #ffffff;
+    border: 1px solid #e5e5ee;
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 3px 10px rgba(35, 30, 65, 0.03);
+  }
+
+  .hos-summary-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hos-summary-label {
+    font-size: 14px;
+    color: #77798d;
+    margin-bottom: 5px;
+  }
+
+  .hos-summary-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: #25233e;
+  }
+
+  .hos-table-card {
+    background: #ffffff;
+    border: 1px solid #e5e5ee;
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 4px 12px rgba(35, 30, 65, 0.03);
+  }
+
+  .hos-table-header {
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .hos-table-header h2,
+  .hos-modal-header h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #25233e;
+    margin: 0 0 5px;
+  }
+
+  .hos-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hos-search {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #dedee8;
+    border-radius: 10px;
+    padding: 0 14px;
+    background: white;
+  }
+
+  .hos-search input {
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 14px 0;
+    font-size: 14px;
+    font-family: inherit;
+    color: #25233e;
+    background: transparent;
+  }
+
+  .hos-filter-select {
+    padding: 13px 15px;
+    border: 1px solid #dedee8;
+    border-radius: 10px;
+    background: white;
+    color: #39364e;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .hos-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .hos-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .hos-table th {
+    background: #f6f5fa;
+    padding: 15px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #74758a;
+    white-space: nowrap;
+  }
+
+  .hos-table td {
+    padding: 18px 12px;
+    border-bottom: 1px solid #ededf3;
+    font-size: 14px;
+    color: #454458;
+    vertical-align: middle;
+  }
+
+  .hos-table .hos-booking-id {
+    color: #6d4bc3;
+    font-weight: 700;
+  }
+
+  .hos-guest,
+  .hos-room {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .hos-room {
+    color: #514778;
+  }
+
+  .hos-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hos-status-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hos-reservation-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .hos-reservations .hos-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.3;
+    transition: transform 0.15s ease,
+                filter 0.15s ease;
+  }
+
+  .hos-reservations .hos-action-button:hover {
+    filter: brightness(0.96);
+    transform: translateY(-1px);
+  }
+
+  .hos-reservations button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hos-no-action {
+    color: #a0a0b0;
+  }
+
+  .hos-empty {
+    text-align: center;
+    padding: 35px 10px;
+    color: #77798d;
+  }
+
+  .hos-error,
+  .hos-success {
+    padding: 12px 16px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+
+  .hos-error {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .hos-success {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .hos-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(24, 22, 45, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .hos-modal {
+    background: white;
+    width: 460px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(25, 20, 50, 0.18);
+  }
+
+  .hos-modal-header {
+    margin-bottom: 20px;
+  }
+
+  .hos-close-button {
+    background: #f3f1f8;
+    border: none;
+    color: #514778;
+    border-radius: 8px;
+    padding: 8px;
+    display: inline-flex;
+  }
+
+  .hos-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hos-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #39364e;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .hos-form input,
+  .hos-form select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dcdbe6;
+    border-radius: 9px;
+    background: white;
+    color: #25233e;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .hos-form input:focus,
+  .hos-form select:focus,
+  .hos-filter-select:focus {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 1px;
+  }
+
+  .hos-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 1100px) {
+    .hos-summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hos-summary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hos-table-card {
+      padding: 16px;
+    }
+
+    .hos-filter-bar {
+      align-items: stretch;
+    }
+
+    .hos-filter-select {
+      width: 100%;
+    }
+  }
+`;
