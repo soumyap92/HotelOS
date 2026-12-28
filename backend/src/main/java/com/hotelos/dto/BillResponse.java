@@ -13,6 +13,7 @@ public class BillResponse {
     private String roomNumber;
 
     private BigDecimal roomCharge;
+    private BigDecimal foodCharges;
     private BigDecimal additionalCharges;
     private BigDecimal taxRate;
     private BigDecimal taxAmount;
@@ -44,6 +45,11 @@ public class BillResponse {
     public BigDecimal getRoomCharge() { return roomCharge; }
     public void setRoomCharge(BigDecimal roomCharge) {
         this.roomCharge = roomCharge;
+    }
+
+    public BigDecimal getFoodCharges() { return foodCharges; }
+    public void setFoodCharges(BigDecimal foodCharges) {
+        this.foodCharges = foodCharges;
     }
 
     public BigDecimal getAdditionalCharges() { return additionalCharges; }

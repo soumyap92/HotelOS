@@ -21,6 +21,9 @@ public class Bill {
     private BigDecimal roomCharge;
 
     @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal foodCharges = BigDecimal.ZERO;
+
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal additionalCharges = BigDecimal.ZERO;
 
     @Column(nullable = false, precision = 5, scale = 2)
@@ -57,6 +60,11 @@ public class Bill {
     public BigDecimal getRoomCharge() { return roomCharge; }
     public void setRoomCharge(BigDecimal roomCharge) {
         this.roomCharge = roomCharge;
+    }
+
+    public BigDecimal getFoodCharges() { return foodCharges; }
+    public void setFoodCharges(BigDecimal foodCharges) {
+        this.foodCharges = foodCharges;
     }
 
     public BigDecimal getAdditionalCharges() { return additionalCharges; }

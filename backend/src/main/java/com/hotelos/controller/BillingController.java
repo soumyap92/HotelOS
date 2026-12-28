@@ -1,17 +1,16 @@
 
 package com.hotelos.controller;
 
-import com.hotelos.dto.BillRequest;
 import com.hotelos.dto.BillResponse;
 import com.hotelos.dto.PaymentRequest;
 import com.hotelos.dto.PaymentResponse;
 import com.hotelos.service.BillingService;
-import com.hotelos.dto.PaymentResponse;
 
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -25,16 +24,17 @@ public class BillingController {
         this.billingService = billingService;
     }
 
-    // Generate bill after checkout
-    @PostMapping("/reservations/{reservationId}/generate")
+    // Generate bill
+    @PostMapping("/generate/{reservationId}")
     public BillResponse generateBill(
             @PathVariable Long reservationId,
-            @Valid @RequestBody BillRequest request) {
+            @RequestParam(defaultValue = "0.00") BigDecimal additionalCharges,
+            @RequestParam(defaultValue = "5.00") BigDecimal taxRate) {
 
         return billingService.generateBill(
                 reservationId,
-                request.getAdditionalCharges(),
-                request.getTaxRate()
+                additionalCharges,
+                taxRate
         );
     }
 
@@ -60,12 +60,12 @@ public class BillingController {
 
         return billingService.recordPayment(billId, request);
     }
-    // Get payment history for a bill
-@GetMapping("/{billId}/payments")
-public List<PaymentResponse> getPaymentHistory(
-        @PathVariable Long billId) {
 
-    return billingService.getPaymentHistory(billId);
-}
-}
+    // Get payment history
+    @GetMapping("/{billId}/payments")
+    public List<PaymentResponse> getPaymentHistory(
+            @PathVariable Long billId) {
 
+        return billingService.getPaymentHistory(billId);
+    }
+}

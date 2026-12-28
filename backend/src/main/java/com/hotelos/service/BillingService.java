@@ -3,11 +3,12 @@ package com.hotelos.service;
 
 import com.hotelos.dto.BillResponse;
 import com.hotelos.dto.PaymentRequest;
+import com.hotelos.dto.PaymentResponse;
 import com.hotelos.entity.*;
 import com.hotelos.repository.BillRepository;
 import com.hotelos.repository.PaymentRepository;
 import com.hotelos.repository.ReservationRepository;
-import com.hotelos.dto.PaymentResponse;
+import com.hotelos.repository.FoodOrderRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,18 +27,21 @@ public class BillingService {
     private final BillRepository billRepository;
     private final PaymentRepository paymentRepository;
     private final ReservationRepository reservationRepository;
+    private final FoodOrderRepository foodOrderRepository;
 
     public BillingService(
             BillRepository billRepository,
             PaymentRepository paymentRepository,
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository,
+            FoodOrderRepository foodOrderRepository) {
 
         this.billRepository = billRepository;
         this.paymentRepository = paymentRepository;
         this.reservationRepository = reservationRepository;
+        this.foodOrderRepository = foodOrderRepository;
     }
 
-    // Generate a bill
+    // Generate bill with automatic restaurant charges
     public BillResponse generateBill(
             Long reservationId,
             BigDecimal additionalCharges,
@@ -73,7 +77,6 @@ public class BillingService {
                     "Tax rate cannot be negative");
         }
 
-        // Calculate number of nights
         long nights = ChronoUnit.DAYS.between(
                 reservation.getCheckInDate(),
                 reservation.getCheckOutDate());
@@ -88,21 +91,33 @@ public class BillingService {
         BigDecimal roomCharge = reservation.getRoom().getPrice()
                 .multiply(BigDecimal.valueOf(nights));
 
+        // Calculate food charges from non-cancelled orders
+        BigDecimal foodCharges = foodOrderRepository
+                .findByReservationIdAndStatusNot(
+                        reservationId,
+                        OrderStatus.CANCELLED)
+                .stream()
+                .map(FoodOrder::getTotalAmount)
+                .filter(amount -> amount != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         // Calculate subtotal
-        BigDecimal subtotal = roomCharge.add(additionalCharges);
+        BigDecimal subtotal = roomCharge
+                .add(foodCharges)
+                .add(additionalCharges);
 
         // Calculate tax
         BigDecimal taxAmount = subtotal
                 .multiply(taxRate)
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
-        // Calculate final amount
         BigDecimal totalAmount = subtotal.add(taxAmount);
 
         Bill bill = new Bill();
 
         bill.setReservation(reservation);
         bill.setRoomCharge(roomCharge);
+        bill.setFoodCharges(foodCharges);
         bill.setAdditionalCharges(additionalCharges);
         bill.setTaxRate(taxRate);
         bill.setTaxAmount(taxAmount);
@@ -114,7 +129,8 @@ public class BillingService {
 
         return toResponse(savedBill);
     }
-        // Convert Bill entity into response DTO
+
+    // Convert Bill entity into response DTO
     private BillResponse toResponse(Bill bill) {
 
         BillResponse response = new BillResponse();
@@ -133,6 +149,7 @@ public class BillingService {
                 bill.getReservation().getRoom().getRoomNumber());
 
         response.setRoomCharge(bill.getRoomCharge());
+        response.setFoodCharges(bill.getFoodCharges());
         response.setAdditionalCharges(bill.getAdditionalCharges());
         response.setTaxRate(bill.getTaxRate());
         response.setTaxAmount(bill.getTaxAmount());
@@ -147,7 +164,6 @@ public class BillingService {
 
         return response;
     }
-
 
     // Get bill by ID
     @Transactional(readOnly = true)
@@ -213,13 +229,11 @@ public class BillingService {
 
         paymentRepository.save(payment);
 
-        // Update amount paid
         BigDecimal updatedAmountPaid = bill.getAmountPaid()
                 .add(amount);
 
         bill.setAmountPaid(updatedAmountPaid);
 
-        // Update payment status
         if (updatedAmountPaid.compareTo(bill.getTotalAmount()) == 0) {
             bill.setPaymentStatus(PaymentStatus.PAID);
         } else {
@@ -231,33 +245,31 @@ public class BillingService {
         return toResponse(bill);
     }
 
-    // Get payment history for a bill
- @Transactional(readOnly = true)
-public List<PaymentResponse> getPaymentHistory(Long billId) {
+    // Get payment history
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> getPaymentHistory(Long billId) {
 
-    if (!billRepository.existsById(billId)) {
-        throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Bill not found"
-        );
+        if (!billRepository.existsById(billId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Bill not found");
+        }
+
+        return paymentRepository.findByBillId(billId)
+                .stream()
+                .map(payment -> {
+                    PaymentResponse response = new PaymentResponse();
+
+                    response.setId(payment.getId());
+                    response.setBillId(payment.getBill().getId());
+                    response.setAmount(payment.getAmount());
+                    response.setPaymentMethod(payment.getPaymentMethod());
+                    response.setTransactionReference(
+                            payment.getTransactionReference());
+                    response.setPaidAt(payment.getPaidAt());
+
+                    return response;
+                })
+                .toList();
     }
-
-    return paymentRepository.findByBillId(billId)
-            .stream()
-            .map(payment -> {
-                PaymentResponse response = new PaymentResponse();
-
-                response.setId(payment.getId());
-                response.setBillId(payment.getBill().getId());
-                response.setAmount(payment.getAmount());
-                response.setPaymentMethod(payment.getPaymentMethod());
-                response.setTransactionReference(
-                        payment.getTransactionReference()
-                );
-                response.setPaidAt(payment.getPaidAt());
-
-                return response;
-            })
-            .toList();
-
-        }}
+}

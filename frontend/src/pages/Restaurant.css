@@ -1,0 +1,541 @@
+.restaurant-page {
+  padding: 28px;
+  color: #29243b;
+  background: #f8f7fc;
+  min-height: 100vh;
+}
+
+.restaurant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+  gap: 16px;
+}
+
+.restaurant-eyebrow {
+  color: #8870c9;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.restaurant-header h1 {
+  font-size: 28px;
+  margin: 7px 0;
+}
+
+.restaurant-header p,
+.section-heading p {
+  color: #888398;
+  font-size: 13px;
+}
+
+.restaurant-refresh,
+.primary-btn,
+.secondary-btn,
+.cancel-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restaurant-refresh,
+.secondary-btn {
+  color: #6046a5;
+  background: #eee9fa;
+}
+
+.restaurant-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin-bottom: 28px;
+}
+
+.restaurant-stat-card {
+  background: white;
+  border: 1px solid #eeeaf5;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 3px 12px rgba(47, 35, 79, 0.035);
+}
+
+.stat-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.stat-icon svg {
+  width: 21px;
+}
+
+.stat-icon.purple {
+  background: #eee9fc;
+  color: #7755c5;
+}
+
+.stat-icon.green {
+  background: #e7f7ef;
+  color: #269b65;
+}
+
+.stat-icon.orange {
+  background: #fff1df;
+  color: #d58a32;
+}
+
+.stat-icon.blue {
+  background: #e8f2ff;
+  color: #4285c5;
+}
+
+.restaurant-stat-card span {
+  color: #898398;
+  font-size: 12px;
+}
+
+.restaurant-stat-card h2 {
+  margin: 5px 0 0;
+  font-size: 24px;
+}
+
+.restaurant-section {
+  background: white;
+  border: 1px solid #eeeaf5;
+  border-radius: 16px;
+  padding: 23px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 12px rgba(47, 35, 79, 0.035);
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.menu-form {
+  padding: 20px;
+  background: #faf9fd;
+  border: 1px solid #eeeaf6;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+
+.menu-form h3 {
+  margin: 0 0 17px;
+  font-size: 15px;
+}
+
+.menu-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.menu-form label,
+.description-field,
+.reservation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #625b72;
+}
+
+.menu-form input,
+.menu-form select,
+.menu-form textarea,
+.reservation-field input,
+.order-menu-item input,
+.order-actions select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e6e1ef;
+  background: white;
+  border-radius: 8px;
+  outline: none;
+  color: #302a40;
+  font: inherit;
+}
+
+.menu-form input:focus,
+.menu-form select:focus,
+.menu-form textarea:focus,
+.reservation-field input:focus {
+  border-color: #9679d3;
+  box-shadow: 0 0 0 3px rgba(150, 121, 211, 0.12);
+}
+
+.availability-checkbox {
+  flex-direction: row !important;
+  align-items: center;
+  align-self: end;
+  padding-bottom: 12px;
+}
+
+.availability-checkbox input {
+  width: auto;
+  accent-color: #7958c7;
+}
+
+.description-field {
+  margin-top: 15px;
+}
+
+.description-field textarea {
+  resize: vertical;
+}
+
+.menu-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.primary-btn {
+  color: white;
+  background: linear-gradient(135deg, #8062c8, #6545ad);
+  transition: 0.2s;
+}
+
+.primary-btn:hover {
+  background: #573b9c;
+  transform: translateY(-1px);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.menu-card {
+  border: 1px solid #eeeaf5;
+  border-radius: 12px;
+  padding: 17px;
+  transition: 0.2s;
+}
+
+.menu-card:hover {
+  border-color: #cfc1ec;
+  box-shadow: 0 5px 16px rgba(79, 54, 132, 0.07);
+}
+
+.menu-card-top,
+.menu-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.category-tag,
+.availability-tag {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 6px 9px;
+}
+
+.category-tag {
+  color: #7254b5;
+  background: #f0ebfa;
+}
+
+.availability-tag.available {
+  color: #24875b;
+  background: #e7f7ef;
+}
+
+.availability-tag.unavailable {
+  color: #bd5555;
+  background: #fff0f0;
+}
+
+.menu-card h3 {
+  font-size: 16px;
+  margin: 17px 0 7px;
+}
+
+.menu-card p {
+  color: #8b8698;
+  font-size: 12px;
+  min-height: 32px;
+}
+
+.menu-card-bottom {
+  border-top: 1px solid #f0edf5;
+  padding-top: 13px;
+  margin-top: 12px;
+}
+
+.menu-card-bottom strong {
+  color: #6045a2;
+  font-size: 17px;
+}
+
+.icon-btn {
+  border: none;
+  padding: 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+.edit-btn {
+  color: #7355b5;
+  background: #f0ebfa;
+}
+
+.delete-btn {
+  color: #c45d65;
+  background: #fff0f0;
+}
+
+.create-order-form {
+  background: #faf9fd;
+  border: 1px solid #eeeaf6;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.reservation-field {
+  max-width: 300px;
+  margin-bottom: 20px;
+}
+
+.order-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-menu-item {
+  background: white;
+  border: 1px solid #eeeaf5;
+  border-radius: 10px;
+  padding: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.order-menu-item h4 {
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+
+.order-menu-item span {
+  color: #8062bd;
+  font-size: 12px;
+}
+
+.order-menu-item input {
+  width: 75px;
+}
+
+.place-order-btn {
+  margin-top: 20px;
+}
+
+.orders-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.order-card {
+  border: 1px solid #eeeaf5;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.order-card-header,
+.order-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-card-header h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.order-card-header p,
+.order-card-header span {
+  color: #898398;
+  font-size: 11px;
+  margin: 3px 0;
+}
+
+.order-status {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #eee9fa;
+  color: #7253b5;
+}
+
+.status-preparing {
+  background: #fff1df;
+  color: #c17c25;
+}
+
+.status-ready {
+  background: #e8f2ff;
+  color: #3f79b7;
+}
+
+.status-served {
+  background: #e7f7ef;
+  color: #24875b;
+}
+
+.status-cancelled {
+  background: #fff0f0;
+  color: #c45d65;
+}
+
+.order-items {
+  border-top: 1px solid #f0edf5;
+  border-bottom: 1px solid #f0edf5;
+  margin: 15px 0;
+  padding: 12px 0;
+}
+
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 5px 0;
+}
+
+.order-item-row span {
+  color: #777184;
+}
+
+.order-card-footer {
+  flex-wrap: wrap;
+}
+
+.order-card-footer > strong {
+  color: #6045a2;
+  font-size: 14px;
+}
+
+.order-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-actions select {
+  width: auto;
+  font-size: 11px;
+  padding: 8px;
+}
+
+.cancel-order-btn {
+  background: #fff0f0;
+  color: #c45d65;
+  font-size: 11px;
+  padding: 9px 11px;
+}
+
+.empty-state,
+.restaurant-loading {
+  color: #898398;
+  padding: 25px;
+  text-align: center;
+}
+
+.restaurant-alert {
+  padding: 12px 15px;
+  border-radius: 9px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.restaurant-alert button {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+}
+
+.error-alert {
+  background: #fff0f0;
+  color: #b84e55;
+}
+
+.success-alert {
+  background: #eaf8f0;
+  color: #27845a;
+}
+
+@media (max-width: 1000px) {
+  .restaurant-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .restaurant-page {
+    padding: 15px;
+  }
+
+  .restaurant-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .restaurant-stats,
+  .menu-grid,
+  .menu-form-grid,
+  .order-menu-grid,
+  .orders-list {
+    grid-template-columns: 1fr;
+  }
+
+  .restaurant-section {
+    padding: 15px;
+  }
+
+  .order-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
